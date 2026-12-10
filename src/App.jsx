@@ -7,6 +7,26 @@ const NAV_LINKS = ["About", "Experience", "Projects", "Client Work", "Skills", "
 
 const PROJECTS = [
   {
+    id: 15, featured: true, category: ["data", "ai"],
+    name: "EcomPulse AI — E-commerce Analytics Platform",
+    type: "Data Analytics / BI",
+    desc: "End-to-end analytics platform on a synthetic US retail dataset: data cleaning pipeline, KPI dashboards, RFM customer segmentation, forecasting, churn model and a grounded AI business assistant. All data is synthetic.",
+    tech: ["Python", "Pandas", "SQL / SQLite", "Plotly", "Streamlit", "scikit-learn", "Excel / PDF Reports", "Power BI-ready"],
+    features: [
+      "Executive dashboard: revenue, orders, customers, AOV, profit, margin and growth - every KPI responds to date, category, region, customer-type and channel filters",
+      "Data pipeline: validation, missing values, duplicates, standardisation, business rules, outliers and quarantine, with a data-quality log (tested against injected defects)",
+      "Customer analytics: RFM segments (Champions, Loyal, New, At-Risk), cohort retention, CLV and churn-risk flags",
+      "Product & marketing analytics: discount effectiveness, seasonality, inventory cover, CAC / ROAS (marketing data clearly labelled simulated)",
+      "30-day sales forecast chosen by back-test (WAPE / MAE / RMSE) and a churn model with time-based validation; limitations shown",
+      "AI assistant: answers from filtered data with findings, evidence, possible reasons and recommendations; works without an API key and rejects numbers not in the evidence",
+      "Exports: Excel, cleaned CSV, PDF report and Power BI star-schema pack; 72 automated tests",
+    ],
+    live: "https://ecompulseai-cxsvhrb524dqqc6secon7c.streamlit.app/",
+    github: "https://github.com/monu655/EcomPulse_AI",
+    badge: "Data Analytics",
+    color: "#06b6d4",
+  },
+  {
     id: 1, featured: true, category: ["fullstack"],
     name: "Nexora — Full-Stack E-Commerce Platform",
     type: "Full-Stack / MERN",
@@ -214,6 +234,7 @@ const PROJECTS = [
 ];
 
 const SKILLS = {
+  "Data Analytics": ["Python", "Pandas", "NumPy", "SQL", "SQLite", "Plotly", "Streamlit", "scikit-learn", "EDA", "RFM & Cohorts", "Forecasting", "Power BI-ready datasets"],
   "Frontend": ["React JS", "Next.js", "JavaScript ES6+", "TypeScript", "HTML5", "CSS3", "Tailwind CSS", "Responsive Design"],
   "Backend & DB": ["Node.js", "Express.js", "REST APIs", "MongoDB", "MySQL", "Firebase", "Prisma ORM"],
   "CMS & Backend": ["WordPress", "PHP", "Custom Post Types", "WordPress Customizer API"],
@@ -222,8 +243,8 @@ const SKILLS = {
   "SEO": ["On-Page SEO", "Off-Page SEO", "Local SEO", "Google Search Console"],
 };
 
-const FILTERS = ["All", "Full Stack", "Fintech", "WordPress", "Frontend", "AI", "Client"];
-const FILTER_MAP = { "All": null, "Full Stack": "fullstack", "Fintech": "fintech", "WordPress": "wordpress", "Frontend": "frontend", "AI": "ai", "Client": "client" };
+const FILTERS = ["All", "Data Analytics", "Full Stack", "Fintech", "WordPress", "Frontend", "AI", "Client"];
+const FILTER_MAP = { "All": null, "Data Analytics": "data", "Full Stack": "fullstack", "Fintech": "fintech", "WordPress": "wordpress", "Frontend": "frontend", "AI": "ai", "Client": "client" };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 // FIXED: pehle IntersectionObserver kabhi-kabhi mobile par trigger nahi hota
@@ -672,7 +693,7 @@ function Projects() {
 
 function ProjectCard({ p, delay, inView, onSelect, featured }) {
   const [hov, setHov] = useState(false);
-  const icon = p.category.includes("ai") ? "🤖" : p.category.includes("fintech") ? "📈" : p.category.includes("fullstack") ? "⚡" : p.category.includes("client") ? "🏥" : "💻";
+  const icon = p.category.includes("data") ? "📊" : p.category.includes("ai") ? "🤖" : p.category.includes("fintech") ? "📈" : p.category.includes("fullstack") ? "⚡" : p.category.includes("client") ? "🏥" : "💻";
   const clamp = (n) => ({ display: "-webkit-box", WebkitLineClamp: n, WebkitBoxOrient: "vertical", overflow: "hidden" });
   return (
     <div
