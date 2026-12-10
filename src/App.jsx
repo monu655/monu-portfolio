@@ -247,9 +247,10 @@ const DATA_PROJECTS = [
       "Customer analysis: orders per customer, top 5 customers by total spend, customers buying from each category",
       "Product and category analysis: revenue per product, products per category, top 3 categories by sales",
       "Sales trends: monthly total sales, orders placed in 2024, and highest-revenue cities",
-      "Shared the schema, data and query files on GitHub with setup steps to run in MySQL Workbench",
+      "Live in-browser demo: run all 10 queries on the sample data (SQLite via WebAssembly), no setup needed",
     ],
     live: null,
+    demo: "sql",
     github: "https://github.com/monu655/Ecommerce-Sales-Analysis-SQL",
     badge: "Data Analytics",
     color: "#f59e0b",
@@ -827,6 +828,14 @@ function ProjectCard({ p, delay, inView, onSelect, featured }) {
               textDecoration: "none", fontFamily: "'Inter',sans-serif",
             }}>Live ↗</a>
         )}
+        {p.demo && (
+          <button onClick={e => { e.stopPropagation(); onSelect(p); }}
+            style={{
+              display: "inline-flex", alignItems: "center", background: "linear-gradient(135deg,#6366f1,#8b5cf6)",
+              color: "#fff", padding: "8px 16px", borderRadius: 8, fontSize: 12.5, fontWeight: 600,
+              border: "none", cursor: "pointer", fontFamily: "'Inter',sans-serif",
+            }}>▶ Live Demo</button>
+        )}
         {p.github && (
           <a href={p.github} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
             style={{
@@ -846,6 +855,263 @@ function ProjectCard({ p, delay, inView, onSelect, featured }) {
   );
 }
 
+// ── Live SQL demo (browser me chalta hai, koi server nahi chahiye) ─────────────
+// sql.js = SQLite ka WebAssembly version. Sirf demo kholne par CDN se load hota hai.
+const SQL_JS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/";
+
+// Repo ke tables + sample data (MySQL se SQLite ke liye thoda badla hua)
+const SQL_DEMO_SETUP = `CREATE TABLE Categories (category_id INTEGER PRIMARY KEY AUTOINCREMENT, category_name TEXT);
+CREATE TABLE Products (product_id INTEGER PRIMARY KEY AUTOINCREMENT, product_name TEXT, description TEXT, price REAL, stock_quantity INTEGER, category_id INTEGER, FOREIGN KEY (category_id) REFERENCES Categories(category_id));
+CREATE TABLE Customers (customer_id INTEGER PRIMARY KEY AUTOINCREMENT, first_name TEXT, last_name TEXT, email TEXT, phone TEXT, address TEXT);
+CREATE TABLE Orders (order_id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id INTEGER, order_date TEXT, total_amount REAL, status TEXT DEFAULT 'pending', FOREIGN KEY (customer_id) REFERENCES Customers(customer_id));
+CREATE TABLE Order_Items (order_item_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, product_id INTEGER, quantity INTEGER, price REAL, FOREIGN KEY (order_id) REFERENCES Orders(order_id), FOREIGN KEY (product_id) REFERENCES Products(product_id));
+CREATE TABLE Shipping_Details (shipping_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, address TEXT, city TEXT, state TEXT, zipcode TEXT, country TEXT, FOREIGN KEY (order_id) REFERENCES Orders(order_id));
+INSERT INTO Categories (category_name) VALUES 
+('Electronics'),
+('Clothing'),
+('Books'),
+('Furniture'),
+('Toys'),
+('Sports'),
+('Beauty'),
+('Food'),
+('Accessories'),
+('Home Decor');
+INSERT INTO Products (product_name, description, price, stock_quantity, category_id) VALUES
+('Laptop', '15-inch, Core i7, 16GB RAM', 99999.99, 50, 1),
+('Laptop', '13.5-inch, Core i5, 16GB RAM', 69990.99, 1, 1),
+('T-shirt', 'Cotton T-shirt, size M, red color', 399.99, 10, 2),
+('Python Programming', 'Learn Python programming from scratch', 299.9, 20, 3),
+('The Lord of the Rings', 'An epic high fantasy novel', 400.00, 25, 3),
+('Sofa', '3-seater fabric sofa', 1499.99, 30, 4),
+('LEGO Set', 'Star Wars LEGO set', 799.89, 20, 5),
+('Basketball', 'Official size basketball', 500.00, 20, 6),
+('Shampoo', 'Moisturizing shampoo', 199.99, 10, 7),
+('Chocolate Bar', 'Milk chocolate bar', 29.99, 20, 8),
+('Watch', 'Analog wristwatch', 1525.99, 5, 9),
+('Throw Pillow', 'Decorative throw pillow', 299.99, 50, 10),
+('Laptop', '13-inch, Core i5, 16GB RAM', 79999.99, 40, 1),
+('Shirts', 'Cotton Shirt, size L, blue color', 799.99, 10, 2),
+('JAVA Basics', 'Learn JAVA programming from scratch', 499.09, 25, 3),
+('Sofa', '3-seater fabric sofa', 12499.99, 50, 4),
+('Kitchen Set', 'Barbie Kitchen set', 1909.99, 3, 5),
+('Chess Board', 'Education Chess Board set', 599.9, 40, 5),
+('Tic Tac Toe', 'Tic Tac Toe Classic Mind Challenging', 199.9, 50, 5),
+('Basketball', 'Official size basketball', 1299.99, 2, 6),
+('Shampoo', 'Moisturizing shampoo', 9.99, 100, 7),
+('Chocolate Bar', 'Dark chocolate bar', 159.00, 20, 8),
+('Bounty', 'Coconut & Chocolate fused bar', 59.00, 3, 8),
+('Kit-Kat', 'Wafer Chocolate bar', 50.00, 13, 8),
+('Watch', 'Analog wristwatch', 49.99, 50, 9),
+('Watch', 'Smart-watch', 39899.99, 5, 9),
+('Cotton Cartoon Pillow', 'Cartoon soft pillow for kids', 499.99, 12, 10);
+INSERT INTO Customers (first_name, last_name, email, phone, address) VALUES
+('John', 'Dcruz', 'john.d@xyz.com', '123-456-7890', '123 Main St, City'),
+('Daren', 'Smith', 'daren.smith@gmail.com', '987-654-3210', '13th Lane, Thakur Complex'),
+('Alia', 'Ahuja', 'alia.ahuja@yahoo.com', '555-123-4567', '7th cross rd, Manori'),
+('Bobby', 'Rawat', 'bob.rawat@yahoo.com', '111-222-3333', '101 Lane Mohd Rd, Satara'),
+('Premnath', 'Dalai', 'prem.d@gmail.com', '444-555-6666', '222 Cedar St, Beach'),
+('Michael', 'Jones', 'michael.jones@xyz.com', '777-888-9999', '13th Church St, Kormangala'),
+('Sarah', 'Shah', 'sarah.shah@yahoo.com', '999-999-9999', 'R.no 12 SP rd, Wadala'),
+('Rahul', 'Joshi', 'rahul.joshi@gamil.com', '888-888-8888', 'Sector-3 , Kandivali(E)'),
+('Karan', 'Gautam', 'karan.g@yahoo.com', '666-666-6666', '66th lane, Malad(W)'),
+('Kiran', 'Khamitkar', 'kiran.khamitakr@yahoo.com', '606-006-6262', 'Tulsi Baug, Pune'),
+('Rashi', 'Jain', 'rashi.jain@yahoo.com', '144-905-6167', 'Sector 15, Panvel'),
+('Jay', 'Aryan', 'jay.a@gmail.com', '222-333-4444', 'Block - 3, Mahad');
+INSERT INTO Orders (customer_id, order_date, total_amount, status) VALUES
+(1, '2024-01-05', 1429.99, 'delivered'),
+(1, '2023-07-10', 4529.99, 'delivered'),
+(2, '2024-03-06', 2999.99, 'shipped'),
+(2, '2023-01-05', 4529.99, 'delivered'),
+(1, '2024-03-05', 1429.99, 'pending'),
+(3, '2024-02-11', 19999.99, 'delivered'),
+(3, '2024-02-29', 6990.99, 'pending'),
+(3, '2023-12-23', 4500.00, 'delivered'),
+(4, '2024-03-01', 8999.99, 'processing'),
+(5, '2024-01-19', 3099.99, 'shipped'),
+(5, '2023-10-29', 3209.99, 'delivered'),
+(5, '2023-06-19', 2999.99, 'delivered'),
+(12, '2023-12-22', 5999.99, 'delivered'),
+(6, '2024-03-02', 1499.99, 'processing'),
+(6, '2023-06-10', 2490.99, 'delivered'),
+(6, '2023-03-24', 7300.79, 'delivered'),
+(7, '2023-03-11', 1299.75, 'delivered'),
+(7, '2023-09-18', 3299.05, 'delivered'),
+(12, '2023-03-11', 9999.75, 'delivered'),
+(11, '2023-07-21', 4999.75, 'delivered'),
+(10, '2023-03-11', 5999.75, 'delivered'),
+(8, '2024-03-12', 6999.89, 'delivered'),
+(8, CURRENT_DATE, 12999.49, 'processing'),
+(9, '2024-01-13', 1709.89, 'shipped'),
+(9, CURRENT_DATE, 13999.89, 'processing'),
+(10, '2024-02-14', 2549.99, 'delivered');
+INSERT INTO Order_Items (order_id, product_id, quantity, price) VALUES
+(1, 1, 1, 1999.99),
+(2, 3, 2, 8959.98),
+(3, 5, 1, 7509.99),
+(4, 7, 1, 9999.99),
+(5, 9, 3, 1409.97),
+(6, 11, 2, 2229.98),
+(7, 13, 1, 3400.99),
+(8, 15, 2, 1985.88),
+(9, 17, 1, 4949.99),
+(10, 19, 4, 5899.96),
+(11, 5, 1, 49497.99),
+(15, 9, 4, 58994.96);
+INSERT INTO Shipping_Details (order_id, address, city, state, zipcode, country) VALUES
+(1, '123 Main St', 'City', 'Maharashtra', '12345', 'India'),
+(2, '13th Lane, Thakur Complex', 'Mumbai', 'Maharashtra', '67890', 'India'),
+(3, '7th Cross rd', 'Village', 'Maharashtra', '13579', 'India'),
+(4, '101 Lane, Mohd Rd', 'Satara', 'Maharashtra', '24680', 'India'),
+(5, '222 Cedar St', 'Gorai Beach', 'Maharashtra', '97531', 'India'),
+(6, '13th Church St', 'Bangalore', 'Karnataka', '86420', 'India'),
+(7, 'R. NO 12 SP rd', 'Mumbai', 'Maharshtra', '31415', 'India'),
+(8, 'Sector-3, Kandivali(E)', 'Mumbai', 'Maharashtra', '27182', 'India'),
+(9, '66th lane, Malad(W)', 'Mumbai', 'Maharashtra', '53589', 'India'),
+(10, 'Sector 13, Belapur', 'Navi Mumbai', 'Maharashtra', '97932', 'India');`;
+
+// Repo ke 10 questions, SQLite syntax me (YEAR/MONTH/CONCAT ki jagah strftime/||)
+const SQL_DEMO_QUERIES = [
+  { label: "Q1. Orders placed by each customer", sql: "SELECT c.customer_id,\n       c.first_name || ' ' || c.last_name AS full_name,\n       COUNT(o.order_id) AS total_orders\nFROM orders AS o\nJOIN customers AS c ON o.customer_id = c.customer_id\nGROUP BY c.customer_id;" },
+  { label: "Q2. All orders placed in 2024", sql: "SELECT *\nFROM orders\nWHERE strftime('%Y', order_date) = '2024';" },
+  { label: "Q3. Total revenue of each product", sql: "SELECT p.product_name,\n       SUM(oi.quantity * oi.price) AS total_sales\nFROM products AS p\nJOIN order_items AS oi ON p.product_id = oi.product_id\nGROUP BY p.product_name;" },
+  { label: "Q4. Monthly total sales", sql: "SELECT CAST(strftime('%Y', o.order_date) AS INTEGER) AS year,\n       CAST(strftime('%m', o.order_date) AS INTEGER) AS month,\n       SUM(oi.quantity * oi.price) AS total_sales\nFROM orders AS o\nJOIN order_items AS oi ON o.order_id = oi.order_id\nGROUP BY year, month\nORDER BY year, month;" },
+  { label: "Q5. Products in each category", sql: "SELECT category_name,\n       COUNT(*) AS total_products\nFROM products\nJOIN categories ON products.category_id = categories.category_id\nGROUP BY category_name;" },
+  { label: "Q6. Orders with status 'shipped'", sql: "SELECT *\nFROM customers\nJOIN orders USING (customer_id)\nWHERE status = 'shipped';" },
+  { label: "Q7. Cities with the highest revenue", sql: "SELECT sd.city,\n       SUM(o.total_amount) AS total_revenue\nFROM orders AS o\nJOIN shipping_details AS sd ON o.order_id = sd.order_id\nGROUP BY sd.city\nORDER BY total_revenue DESC;" },
+  { label: "Q8. Top 5 customers by total amount paid", sql: "SELECT c.customer_id,\n       c.first_name || ' ' || c.last_name AS full_name,\n       SUM(o.total_amount) AS total_amt\nFROM customers AS c\nJOIN orders AS o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, full_name\nORDER BY total_amt DESC\nLIMIT 5;" },
+  { label: "Q9. Top 3 categories by total sales", sql: "SELECT category_name,\n       SUM(oi.quantity * oi.price) AS total_sales\nFROM categories AS c\nJOIN products AS p ON c.category_id = p.category_id\nJOIN order_items AS oi ON p.product_id = oi.product_id\nGROUP BY category_name\nORDER BY total_sales DESC\nLIMIT 3;" },
+  { label: "Q10. Customers who bought from each category", sql: "SELECT c.category_name,\n       COUNT(DISTINCT o.customer_id) AS total_customers\nFROM orders AS o\nJOIN order_items AS oi ON o.order_id = oi.order_id\nJOIN products AS p ON oi.product_id = p.product_id\nJOIN categories AS c ON p.category_id = c.category_id\nGROUP BY c.category_name;" }
+];
+
+let sqlJsPromise = null;
+function loadSqlJs() {
+  if (!sqlJsPromise) {
+    sqlJsPromise = new Promise((resolve, reject) => {
+      const init = () => window.initSqlJs({ locateFile: f => SQL_JS_CDN + f }).then(resolve, reject);
+      if (window.initSqlJs) { init(); return; }
+      const s = document.createElement("script");
+      s.src = SQL_JS_CDN + "sql-wasm.js";
+      s.onload = init;
+      s.onerror = () => reject(new Error("script load failed"));
+      document.head.appendChild(s);
+    }).catch(err => { sqlJsPromise = null; throw err; });
+  }
+  return sqlJsPromise;
+}
+
+function formatCell(v) {
+  if (v === null) return "NULL";
+  if (typeof v === "number" && !Number.isInteger(v)) return String(Number(v.toFixed(2)));
+  return String(v);
+}
+
+function SqlDemo() {
+  const [engine, setEngine] = useState("loading"); // loading | ready | error
+  const [qi, setQi] = useState(0);
+  const [sql, setSql] = useState(SQL_DEMO_QUERIES[0].sql);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const dbRef = useRef(null);
+
+  const run = (text) => {
+    setError("");
+    const q = text.trim().replace(/;\s*$/, "");
+    if (!/^(select|with)\b/i.test(q)) { setResult(null); setError("Only SELECT queries are allowed in this demo."); return; }
+    if (q.includes(";")) { setResult(null); setError("Please run one query at a time."); return; }
+    const db = dbRef.current;
+    if (!db) return;
+    try {
+      db.run("BEGIN");
+      const out = db.exec(q);
+      setResult(out.length ? { columns: out[0].columns, rows: out[0].values } : { columns: [], rows: [] });
+    } catch (e) {
+      setResult(null);
+      setError(e.message);
+    } finally {
+      try { db.run("ROLLBACK"); } catch (e) { /* ignore */ }
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSqlJs().then(SQL => {
+      if (cancelled) return;
+      const db = new SQL.Database();
+      db.run(SQL_DEMO_SETUP);
+      dbRef.current = db;
+      setEngine("ready");
+      run(SQL_DEMO_QUERIES[0].sql);
+    }).catch(() => { if (!cancelled) setEngine("error"); });
+    return () => {
+      cancelled = true;
+      if (dbRef.current) { dbRef.current.close(); dbRef.current = null; }
+    };
+  }, []);
+
+  const pick = (i) => { setQi(i); setSql(SQL_DEMO_QUERIES[i].sql); run(SQL_DEMO_QUERIES[i].sql); };
+  const small = { fontFamily: "'Inter',sans-serif", fontSize: 12.5, color: "#64748b", lineHeight: 1.6 };
+
+  return (
+    <div style={{ marginBottom: 28, background: "rgba(99,102,241,0.05)", border: "1px solid rgba(99,102,241,0.25)", borderRadius: 14, padding: 18 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <div style={{ color: "#6366f1", fontSize: 12, fontWeight: 700, letterSpacing: 1, fontFamily: "'Inter',sans-serif" }}>▶ LIVE SQL DEMO</div>
+        <div style={small}>Runs in your browser · SQLite</div>
+      </div>
+
+      {engine === "loading" && <div style={{ ...small, padding: "12px 0" }}>Loading SQL engine…</div>}
+      {engine === "error" && <div style={{ ...small, color: "#fca5a5", padding: "12px 0" }}>Could not load the SQL engine. Please check your internet connection and reopen this popup.</div>}
+
+      {engine === "ready" && (
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+            {SQL_DEMO_QUERIES.map((q, i) => (
+              <button key={i} onClick={() => pick(i)}
+                style={{ background: qi === i ? "linear-gradient(135deg,#6366f1,#8b5cf6)" : "rgba(255,255,255,0.05)", color: qi === i ? "#fff" : "#94a3b8", border: qi === i ? "none" : "1px solid rgba(255,255,255,0.1)", padding: "5px 12px", borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "'Inter',sans-serif" }}>
+                Q{i + 1}
+              </button>
+            ))}
+          </div>
+          <div style={{ ...small, color: "#a5b4fc", marginBottom: 8 }}>{SQL_DEMO_QUERIES[qi].label}</div>
+
+          <textarea value={sql} onChange={e => setSql(e.target.value)} spellCheck={false} rows={7}
+            onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(sql); }}
+            style={{ width: "100%", boxSizing: "border-box", background: "#080c16", color: "#e2e8f0", border: "1px solid rgba(99,102,241,0.25)", borderRadius: 10, padding: 12, fontSize: 12.5, lineHeight: 1.6, fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace", resize: "vertical", outline: "none" }} />
+
+          <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "10px 0 12px", flexWrap: "wrap" }}>
+            <button onClick={() => run(sql)}
+              style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)", color: "#fff", border: "none", padding: "8px 20px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Inter',sans-serif" }}>Run ▶</button>
+            <button onClick={() => pick(qi)}
+              style={{ background: "rgba(255,255,255,0.05)", color: "#cbd5e1", border: "1px solid rgba(255,255,255,0.12)", padding: "8px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Inter',sans-serif" }}>Reset query</button>
+            <span style={small}>Edit the query and press Run (Ctrl + Enter)</span>
+          </div>
+
+          {error && <div style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)", color: "#fca5a5", borderRadius: 8, padding: "10px 12px", fontSize: 13, fontFamily: "'Inter',sans-serif" }}>{error}</div>}
+
+          {result && (
+            <>
+              <div style={{ ...small, marginBottom: 6 }}>{result.rows.length} {result.rows.length === 1 ? "row" : "rows"}</div>
+              <div style={{ overflow: "auto", maxHeight: 260, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8 }}>
+                <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12.5, fontFamily: "'Inter',sans-serif" }}>
+                  <thead>
+                    <tr>{result.columns.map(c => <th key={c} style={{ position: "sticky", top: 0, background: "#131c36", color: "#a5b4fc", textAlign: "left", padding: "8px 12px", fontWeight: 600, whiteSpace: "nowrap", borderBottom: "1px solid rgba(99,102,241,0.25)" }}>{c}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((row, ri) => (
+                      <tr key={ri}>{row.map((v, ci) => <td key={ci} style={{ color: "#cbd5e1", padding: "7px 12px", whiteSpace: "nowrap", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>{formatCell(v)}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          <div style={{ ...small, marginTop: 10 }}>The original queries are written for MySQL (see GitHub). Here they are adapted to SQLite so they can run in the browser.</div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ProjectModal({ p, onClose }) {
   useEffect(() => {
     const h = e => { if (e.key === "Escape") onClose(); };
@@ -859,6 +1125,7 @@ function ProjectModal({ p, onClose }) {
         <div style={{ fontSize: 11, color: "#4f5a7a", fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8, fontFamily: "'Inter',sans-serif" }}>{p.type}</div>
         <h2 style={{ fontFamily: "'Poppins',sans-serif", fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 14 }}>{p.name}</h2>
         <p style={{ color: "#94a3b8", lineHeight: 1.8, marginBottom: 24, fontFamily: "'Inter',sans-serif" }}>{p.desc}</p>
+        {p.demo === "sql" && <SqlDemo />}
         <div style={{ marginBottom: 24 }}>
           <div style={{ color: "#6366f1", fontSize: 12, fontWeight: 700, letterSpacing: 1, marginBottom: 10, fontFamily: "'Inter',sans-serif" }}>TECH STACK</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
