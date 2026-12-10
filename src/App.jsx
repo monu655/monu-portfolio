@@ -235,6 +235,25 @@ const DATA_PROJECTS = [
     badge: "Data Analytics",
     color: "#06b6d4",
   },
+  {
+    id: 16, featured: true, category: ["data"],
+    name: "Ecommerce Sales Analysis — SQL",
+    type: "Data Analytics / SQL",
+    desc: "Designed a relational e-commerce database in MySQL and answered 10 business questions on customers, products, categories, cities and monthly sales using SQL.",
+    tech: ["MySQL", "SQL", "Joins", "Aggregations", "Date Functions", "Schema Design"],
+    features: [
+      "Designed a normalized database with 6 tables (Categories, Products, Customers, Orders, Order_Items, Shipping_Details) linked by foreign keys",
+      "Loaded a sample dataset of 12 customers, 27 products and 26 orders to simulate online-store transactions",
+      "Customer analysis: orders per customer, top 5 customers by total spend, customers buying from each category",
+      "Product and category analysis: revenue per product, products per category, top 3 categories by sales",
+      "Sales trends: monthly total sales, orders placed in 2024, and highest-revenue cities",
+      "Shared the schema, data and query files on GitHub with setup steps to run in MySQL Workbench",
+    ],
+    live: null,
+    github: "https://github.com/monu655/Ecommerce-Sales-Analysis-SQL",
+    badge: "Data Analytics",
+    color: "#f59e0b",
+  },
 ];
 
 const SKILLS = {
